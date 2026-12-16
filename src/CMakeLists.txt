@@ -64,6 +64,66 @@ find_package(
     REQUIRED
 )
 
+#-------------------------------------
+#-------------------------------------
+if(WIN32)
+
+else()
+    message(STATUS "AUTOMOC_EXECUTABLE = '${AUTOMOC_EXECUTABLE}'")
+    message(STATUS "AUTOUIC_EXECUTABLE = '${AUTOUIC_EXECUTABLE}'")
+    message(STATUS "AUTORCC_EXECUTABLE = '${AUTORCC_EXECUTABLE}'")
+    if(NOT TARGET Qt5::moc)
+        message(STATUS "target Qt5::moc not found -> use INTERFACE_QT_MOC_EXECUTABLE")
+        
+        if(TARGET Qt5::Core)
+            get_target_property(MOC_PROP Qt5::Core INTERFACE_QT_MOC_EXECUTABLE)
+            get_target_property(RCC_PROP Qt5::Core INTERFACE_QT_RCC_EXECUTABLE)
+        else()
+            set(MOC_PROP "TARGET_NOT_FOUND")
+            set(RCC_PROP "TARGET_NOT_FOUND")
+        endif()
+
+        if(TARGET Qt5::Widgets)
+            get_target_property(UIC_PROP Qt5::Widgets INTERFACE_QT_UIC_EXECUTABLE)
+        else()
+            set(UIC_PROP "TARGET_NOT_FOUND")
+        endif()
+
+        message(FATAL_ERROR "DEBUG QT TOOLS:
+            Qt5Core_MOC_EXECUTABLE     = '${Qt5Core_MOC_EXECUTABLE}'
+            INTERFACE_QT_MOC_EXECUTABLE = '${MOC_PROP}'
+            INTERFACE_QT_RCC_EXECUTABLE = '${RCC_PROP}'
+            INTERFACE_QT_UIC_EXECUTABLE = '${UIC_PROP}'
+        ")
+
+        if(TARGET Qt5::Core)
+            set_target_properties(Qt5::Core PROPERTIES
+                INTERFACE_QT_MOC_EXECUTABLE "${AUTOMOC_EXECUTABLE}"
+                INTERFACE_QT_RCC_EXECUTABLE "${AUTORCC_EXECUTABLE}"
+            )
+        endif()
+
+        if(TARGET Qt5::Widgets)
+            set_target_properties(Qt5::Widgets PROPERTIES
+                INTERFACE_QT_UIC_EXECUTABLE "${AUTOUIC_EXECUTABLE}"
+            )
+        endif()
+    else()
+        if(AUTOMOC_EXECUTABLE)
+            set_target_properties(${TARGET_NAME} PROPERTIES AUTOMOC_EXECUTABLE "${AUTOMOC_EXECUTABLE}")
+            set_target_properties(Qt5::moc PROPERTIES IMPORTED_LOCATION "${AUTOMOC_EXECUTABLE}")
+        endif()
+        if(AUTOUIC_EXECUTABLE)
+            set_target_properties(${TARGET_NAME} PROPERTIES AUTOUIC_EXECUTABLE "${AUTOUIC_EXECUTABLE}")
+            set_target_properties(Qt5::uic PROPERTIES IMPORTED_LOCATION "${AUTOUIC_EXECUTABLE}")
+        endif()
+        if(AUTORCC_EXECUTABLE)
+            set_target_properties(${TARGET_NAME} PROPERTIES AUTORCC_EXECUTABLE "${AUTORCC_EXECUTABLE}")
+            set_target_properties(Qt5::rcc PROPERTIES IMPORTED_LOCATION "${AUTORCC_EXECUTABLE}")
+        endif()
+    endif()
+endif()
+
 # ---------------------------------------------------------------------------
 # Version information
 # ---------------------------------------------------------------------------

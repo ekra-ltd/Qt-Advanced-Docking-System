@@ -479,10 +479,11 @@ void CAutoHideSideBar::wheelEvent(QWheelEvent* e)
         e->globalPosF(),
         e->pixelDelta(),
         AngleDelta,
+        e->delta(),
+        e->orientation(),
         e->buttons(),
         e->modifiers(),
         e->phase(),
-        e->inverted(),
         e->source()
     };
 #endif
